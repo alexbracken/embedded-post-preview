@@ -78,7 +78,7 @@ The plugin will be installed to `plugins/embed-post-preview/` automatically.
 ### Quick Start
 
 ```bash
-cd /Users/alexbracken/Development/embedded-post-preview
+cd /Users/alexbracken/Development/embed-post-preview
 
 # Install dependencies
 npm install

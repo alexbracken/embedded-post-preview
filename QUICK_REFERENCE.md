@@ -2,7 +2,7 @@
 
 ### 🎯 One-Liner Setup
 ```bash
-cd /Users/alexbracken/Development/embedded-post-preview && npm install && npm run build
+cd /Users/alexbracken/Development/embed-post-preview && npm install && npm run build
 ```
 
 ### 📦 Installation (Bedrock)

@@ -6,7 +6,7 @@
 
 📍 LOCATION
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-   /Users/alexbracken/Development/embedded-post-preview
+   /Users/alexbracken/Development/embed-post-preview
 
 📋 PROJECT OVERVIEW
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
