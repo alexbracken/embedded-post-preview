@@ -1,0 +1,29 @@
+{
+  "$schema": "https://schemas.wp.org/wp/6.4/block.json",
+  "apiVersion": 3,
+  "name": "alexbracken/embed-post-preview",
+  "title": "Embedded Post Preview",
+  "category": "embed",
+  "icon": "link",
+  "description": "Display a preview of another post with nested blocks using the post's context.",
+  "keywords": [ "post", "preview", "embed", "context" ],
+  "textdomain": "embed-post-preview",
+  "attributes": {
+    "postId": {
+      "type": "number",
+      "default": 0
+    }
+  },
+  "usesContext": [],
+  "providesContext": {
+    "postId": "postId",
+    "embedPostId": "postId"
+  },
+  "supports": {
+    "html": false,
+    "align": [ "wide", "full" ]
+  },
+  "editorScript": "file:./index.js",
+  "editorStyle": "file:./editor.css",
+  "style": "file:./style.css"
+}

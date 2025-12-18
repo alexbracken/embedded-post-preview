@@ -1,0 +1,9 @@
+/* Frontend styles for the Embedded Post Preview block */
+
+.wp-block-alexbracken-embed-post-preview {
+	display: block;
+}
+
+.wp-block-alexbracken-embed-post-preview > * {
+	display: block;
+}
