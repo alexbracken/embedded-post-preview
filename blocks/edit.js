@@ -51,6 +51,11 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 	);
 
 	const blockProps = useBlockProps();
+	const isSelected = useSelect(
+		( select ) =>
+			select( blockEditorStore ).hasSelectedInnerBlock( clientId, true ),
+		[ clientId ]
+	);
 
 	// Show placeholder if no post is selected
 	if ( ! postId ) {
@@ -124,33 +129,38 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 			</InspectorControls>
 
 			<div { ...blockProps }>
-				<div
-					style={ {
-						border: '2px dashed #ccc',
-						borderRadius: '4px',
-						padding: '12px',
-						backgroundColor: '#f9f9f9',
-						marginBottom: '12px',
-					} }
-				>
-					<p
+				{ isSelected && (
+					<div
 						style={ {
-							margin: '0 0 8px 0',
-							fontSize: '12px',
-							fontWeight: 'bold',
-							color: '#666',
-							textTransform: 'uppercase',
+							border: '2px dashed #ccc',
+							borderRadius: '4px',
+							padding: '12px',
+							backgroundColor: '#f9f9f9',
+							marginBottom: '12px',
 						} }
 					>
-						{ __( 'Embedded Post Preview', 'embed-post-preview' ) }
-					</p>
-					{ selectedPost && (
-						<p style={ { margin: '0', fontSize: '14px' } }>
-							{ selectedPost.title?.rendered ||
-								selectedPost.title }
+						<p
+							style={ {
+								margin: '0 0 8px 0',
+								fontSize: '12px',
+								fontWeight: 'bold',
+								color: '#666',
+								textTransform: 'uppercase',
+							} }
+						>
+							{ __(
+								'Embedded Post Preview',
+								'embed-post-preview'
+							) }
 						</p>
-					) }
-				</div>
+						{ selectedPost && (
+							<p style={ { margin: '0', fontSize: '14px' } }>
+								{ selectedPost.title?.rendered ||
+									selectedPost.title }
+							</p>
+						) }
+					</div>
+				) }
 				<InnerBlocks
 					allowedBlocks={ undefined }
 					template={ [] }
