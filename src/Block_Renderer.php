@@ -61,10 +61,10 @@ class Block_Renderer {
 			return '';
 		}
 
-		$post = get_post( $post_id );
+		$embedded_post = get_post( $post_id );
 
 		// Check if post exists and is publicly queryable.
-		if ( ! $post ) {
+		if ( ! $embedded_post ) {
 			if ( is_admin() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ) {
 				return '<div class="notice notice-error" style="padding: 12px; margin: 0 0 20px 0; border-left: 4px solid #dc3545;"><p>' .
 					esc_html__( 'Embedded Post Preview: The selected post no longer exists.', 'embed-post-preview' ) .
@@ -73,7 +73,7 @@ class Block_Renderer {
 			return '';
 		}
 
-		$post_type = get_post_type_object( $post->post_type );
+		$post_type = get_post_type_object( $embedded_post->post_type );
 
 		// Check if post type is publicly queryable.
 		if ( ! $post_type || ! $post_type->publicly_queryable ) {
@@ -86,12 +86,12 @@ class Block_Renderer {
 		}
 
 		// Check if post is published.
-		if ( 'publish' !== $post->post_status ) {
+		if ( 'publish' !== $embedded_post->post_status ) {
 			if ( is_admin() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ) {
 				return '<div class="notice notice-warning" style="padding: 12px; margin: 0 0 20px 0; border-left: 4px solid #ffb900;"><p>' .
 					sprintf(
 						esc_html__( 'Embedded Post Preview: The selected post has status "%s" and will not display on the frontend.', 'embed-post-preview' ),
-						esc_html( $post->post_status )
+						esc_html( $embedded_post->post_status )
 					) .
 				'</p></div>';
 			}
@@ -105,12 +105,28 @@ class Block_Renderer {
 		// Set the temporary embedded post ID for context.
 		self::set_embedded_post_id( $post_id );
 
+		// Temporarily set the global post to the embedded post for nested blocks.
+		// phpcs:ignore WordPress.Variables.GlobalVariables.OverrideProhibited
+		global $post;
+		$original_post = $post;
+		$post          = $embedded_post;
+		setup_postdata( $post );
+
 		// Build the output.
 		$output = sprintf(
 			'<div class="wp-block-alexbracken-embed-post-preview" role="article" aria-label="%s">%s</div>',
-			esc_attr( sprintf( __( 'Preview of: %s', 'embed-post-preview' ), $post->post_title ) ),
+			esc_attr( sprintf( __( 'Preview of: %s', 'embed-post-preview' ), $embedded_post->post_title ) ),
 			wp_kses_post( $content )
 		);
+
+		// Restore the original post.
+		// phpcs:ignore WordPress.Variables.GlobalVariables.OverrideProhibited
+		$post = $original_post;
+		if ( $original_post ) {
+			setup_postdata( $original_post );
+		} else {
+			wp_reset_postdata();
+		}
 
 		// Unset the temporary embedded post ID.
 		self::set_embedded_post_id( null );
