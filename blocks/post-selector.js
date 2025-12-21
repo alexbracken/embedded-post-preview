@@ -3,7 +3,8 @@
  */
 import { __ } from '@wordpress/i18n';
 import {
-	ComboboxControl,
+	SearchControl,
+	Button,
 	Spinner,
 } from '@wordpress/components';
 import { useState, useEffect } from '@wordpress/element';
@@ -21,14 +22,13 @@ import { addQueryArgs } from '@wordpress/url';
 export default function PostSelector( { onSelectPost } ) {
 	const [ searchValue, setSearchValue ] = useState( '' );
 	const [ isLoading, setIsLoading ] = useState( false );
-	const [ options, setOptions ] = useState( [] );
-	const [ selectedValue, setSelectedValue ] = useState( '' );
+	const [ results, setResults ] = useState( [] );
 
 	// Fetch posts based on search value
 	useEffect( () => {
 		const fetchPosts = async () => {
 			if ( searchValue.length < 1 ) {
-				setOptions( [] );
+				setResults( [] );
 				return;
 			}
 
@@ -39,20 +39,14 @@ export default function PostSelector( { onSelectPost } ) {
 					path: addQueryArgs( '/wp/v2/posts', {
 						search: searchValue,
 						per_page: 10,
-						_fields: 'id,title,type',
+						_fields: 'id,title',
 					} ),
 				} );
 
-				const mappedOptions = response.map( ( post ) => ( {
-					value: post.id.toString(),
-					label: post.title?.rendered || post.title || `Post #${ post.id }`,
-					post,
-				} ) );
-
-				setOptions( mappedOptions );
+				setResults( response );
 			} catch ( error ) {
 				console.error( 'Error fetching posts:', error );
-				setOptions( [] );
+				setResults( [] );
 			} finally {
 				setIsLoading( false );
 			}
@@ -65,27 +59,36 @@ export default function PostSelector( { onSelectPost } ) {
 	}, [ searchValue ] );
 
 	return (
-		<ComboboxControl
-			label={ __( 'Search Posts', 'embed-post-preview' ) }
-			value={ selectedValue }
-			onChange={ ( value ) => {
-				setSelectedValue( value );
-
-				// Find the selected post in options
-				const selected = options.find(
-					( option ) => option.value === value
-				);
-				if ( selected ) {
-					onSelectPost( selected.post );
-					setSearchValue( '' );
-					setOptions( [] );
-					setSelectedValue( '' );
-				}
-			} }
-			onFilterValueChange={ setSearchValue }
-			options={ options }
-			isLoading={ isLoading }
-			help={ __( 'Start typing to search for posts', 'embed-post-preview' ) }
-		/>
+		<div>
+			<SearchControl
+				value={ searchValue }
+				onChange={ setSearchValue }
+				placeholder={ __( 'Search posts...', 'embed-post-preview' ) }
+			/>
+			{ isLoading && <Spinner /> }
+			{ searchValue && ! isLoading && results.length === 0 && (
+				<p style={ { color: '#666' } }>
+					{ __( 'No posts found', 'embed-post-preview' ) }
+				</p>
+			) }
+			{ results.length > 0 && (
+				<div style={ { marginTop: '12px', maxHeight: '300px', overflowY: 'auto' } }>
+					{ results.map( ( post ) => (
+						<Button
+							key={ post.id }
+							onClick={ () => {
+								onSelectPost( post );
+								setSearchValue( '' );
+								setResults( [] );
+							} }
+							variant="secondary"
+							style={ { display: 'block', width: '100%', marginBottom: '8px', textAlign: 'left' } }
+						>
+							{ post.title?.rendered || post.title || `Post #${ post.id }` }
+						</Button>
+					) ) }
+				</div>
+			) }
+		</div>
 	);
 }
