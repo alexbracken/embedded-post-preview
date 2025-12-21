@@ -8,11 +8,7 @@ import {
 	useBlockProps,
 	store as blockEditorStore,
 } from '@wordpress/block-editor';
-import {
-	PanelBody,
-	Placeholder,
-	Button,
-} from '@wordpress/components';
+import { PanelBody, Placeholder, Button } from '@wordpress/components';
 import { useSelect } from '@wordpress/data';
 import { useState } from '@wordpress/element';
 import apiFetch from '@wordpress/api-fetch';
@@ -26,30 +22,33 @@ import './editor.css';
 /**
  * The edit component for the Embedded Post Preview block
  *
- * @param {Object} props - Block props
- * @param {Object} props.attributes - Block attributes
- * @param {number} props.attributes.postId - The ID of the post to embed
- * @param {Function} props.setAttributes - Function to update attributes
- * @param {string} props.clientId - Block client ID
+ * @param {Object}   props                   - Block props
+ * @param {Object}   props.attributes        - Block attributes
+ * @param {number}   props.attributes.postId - The ID of the post to embed
+ * @param {Function} props.setAttributes     - Function to update attributes
+ * @param {string}   props.clientId          - Block client ID
  *
- * @returns {JSX.Element} The edit component
+ * @return {JSX.Element} The edit component
  */
 export default function Edit( { attributes, setAttributes, clientId } ) {
 	const { postId } = attributes;
 	const [ selectedPost, setSelectedPost ] = useState( null );
 
 	// Fetch the selected post data
-	useSelect( ( select ) => {
-		if ( postId ) {
-			apiFetch( { path: `/wp/v2/posts/${ postId }` } )
-				.then( ( post ) => {
-					setSelectedPost( post );
-				} )
-				.catch( () => {
-					setSelectedPost( null );
-				} );
-		}
-	}, [ postId ] );
+	useSelect(
+		( select ) => {
+			if ( postId ) {
+				apiFetch( { path: `/wp/v2/posts/${ postId }` } )
+					.then( ( post ) => {
+						setSelectedPost( post );
+					} )
+					.catch( () => {
+						setSelectedPost( null );
+					} );
+			}
+		},
+		[ postId ]
+	);
 
 	const blockProps = useBlockProps();
 
@@ -59,7 +58,10 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 			<div { ...blockProps }>
 				<Placeholder
 					icon="link"
-					label={ __( 'Embedded Post Preview', 'embed-post-preview' ) }
+					label={ __(
+						'Embedded Post Preview',
+						'embed-post-preview'
+					) }
 				>
 					<PostSelector
 						onSelectPost={ ( post ) => {
@@ -83,11 +85,19 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 						{ selectedPost && (
 							<>
 								<p>
-									<strong>{ __( 'Post:', 'embed-post-preview' ) }</strong>
+									<strong>
+										{ __( 'Post:', 'embed-post-preview' ) }
+									</strong>
 									<br />
-									{ selectedPost.title?.rendered || selectedPost.title }
+									{ selectedPost.title?.rendered ||
+										selectedPost.title }
 								</p>
-								<p style={ { fontSize: '12px', color: '#666' } }>
+								<p
+									style={ {
+										fontSize: '12px',
+										color: '#666',
+									} }
+								>
 									ID: { postId }
 								</p>
 							</>
@@ -136,7 +146,8 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 					</p>
 					{ selectedPost && (
 						<p style={ { margin: '0', fontSize: '14px' } }>
-							{ selectedPost.title?.rendered || selectedPost.title }
+							{ selectedPost.title?.rendered ||
+								selectedPost.title }
 						</p>
 					) }
 				</div>

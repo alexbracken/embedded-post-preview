@@ -14,7 +14,7 @@ import save from '../blocks/save';
  * Register the block
  */
 registerBlockType( metadata.name, {
-  ...metadata,
-  edit: Edit,
-  save,
+	...metadata,
+	edit: Edit,
+	save,
 } );

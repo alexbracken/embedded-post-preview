@@ -1,30 +1,30 @@
 {
-  "name": "alexbracken/embed-post-preview",
-  "description": "A WordPress block for embedding post previews with full-site editing support. Allows nesting core blocks with context override to display any post's content.",
-  "type": "wordpress-plugin",
-  "license": "MIT",
-  "authors": [
-    {
-      "name": "Alex Bracken",
-      "email": "alex@alexbracken.com"
-    }
-  ],
-  "require": {
-    "php": ">=8.0",
-    "composer/installers": "^2.0"
-  },
-  "require-dev": {
-    "phpstan/phpstan": "^1.10",
-    "phpcs": "^3.7"
-  },
-  "autoload": {
-    "psr-4": {
-      "AlexBracken\\EmbedPostPreview\\": "src/"
-    }
-  },
-  "scripts": {
-    "post-install-cmd": [
-      "npm install"
-    ]
-  }
+	"name": "alexbracken/embed-post-preview",
+	"description": "A WordPress block for embedding post previews with full-site editing support. Allows nesting core blocks with context override to display any post's content.",
+	"type": "wordpress-plugin",
+	"license": "MIT",
+	"authors": [
+		{
+			"name": "Alex Bracken",
+			"email": "alex@alexbracken.com"
+		}
+	],
+	"require": {
+		"php": ">=8.0",
+		"composer/installers": "^2.0"
+	},
+	"require-dev": {
+		"phpstan/phpstan": "^1.10",
+		"phpcs": "^3.7"
+	},
+	"autoload": {
+		"psr-4": {
+			"AlexBracken\\EmbedPostPreview\\": "src/"
+		}
+	},
+	"scripts": {
+		"post-install-cmd": [
+			"npm install"
+		]
+	}
 }

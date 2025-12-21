@@ -1,94 +1,49 @@
 /**
  * WordPress dependencies
  */
-import { __ } from '@wordpress/i18n';
-import {
-	SearchControl,
-	Button,
-	Spinner,
-} from '@wordpress/components';
-import { useState, useEffect } from '@wordpress/element';
-import apiFetch from '@wordpress/api-fetch';
-import { addQueryArgs } from '@wordpress/url';
+import { SelectControl } from '@wordpress/components';
+import { useSelect } from '@wordpress/data';
+import { store as coreStore } from '@wordpress/core-data';
 
 /**
  * Post selector component with search functionality
  *
- * @param {Object} props - Component props
+ * @param {Object}   props              - Component props
  * @param {Function} props.onSelectPost - Callback when a post is selected
  *
- * @returns {JSX.Element} The post selector component
+ * @return {JSX.Element} The post selector component
  */
 export default function PostSelector( { onSelectPost } ) {
-	const [ searchValue, setSearchValue ] = useState( '' );
-	const [ isLoading, setIsLoading ] = useState( false );
-	const [ results, setResults ] = useState( [] );
+	const posts = useSelect( ( select ) => {
+		const { getEntityRecords } = select( coreStore );
+		return (
+			getEntityRecords( 'postType', 'post', {
+				per_page: 100,
+				_fields: [ 'id', 'title' ],
+			} ) || []
+		);
+	}, [] );
 
-	// Fetch posts based on search value
-	useEffect( () => {
-		const fetchPosts = async () => {
-			if ( searchValue.length < 1 ) {
-				setResults( [] );
-				return;
-			}
-
-			setIsLoading( true );
-
-			try {
-				const response = await apiFetch( {
-					path: addQueryArgs( '/wp/v2/posts', {
-						search: searchValue,
-						per_page: 10,
-						_fields: 'id,title',
-					} ),
-				} );
-
-				setResults( response );
-			} catch ( error ) {
-				console.error( 'Error fetching posts:', error );
-				setResults( [] );
-			} finally {
-				setIsLoading( false );
-			}
-		};
-
-		// Debounce the search
-		const timer = setTimeout( fetchPosts, 300 );
-
-		return () => clearTimeout( timer );
-	}, [ searchValue ] );
+	const options = [
+		{ label: '-- Select a post --', value: 0 },
+		...posts.map( ( post ) => ( {
+			label: post.title?.rendered || post.title,
+			value: post.id,
+		} ) ),
+	];
 
 	return (
-		<div>
-			<SearchControl
-				value={ searchValue }
-				onChange={ setSearchValue }
-				placeholder={ __( 'Search posts...', 'embed-post-preview' ) }
-			/>
-			{ isLoading && <Spinner /> }
-			{ searchValue && ! isLoading && results.length === 0 && (
-				<p style={ { color: '#666' } }>
-					{ __( 'No posts found', 'embed-post-preview' ) }
-				</p>
-			) }
-			{ results.length > 0 && (
-				<div style={ { marginTop: '12px', maxHeight: '300px', overflowY: 'auto' } }>
-					{ results.map( ( post ) => (
-						<Button
-							key={ post.id }
-							onClick={ () => {
-								onSelectPost( post );
-								setSearchValue( '' );
-								setResults( [] );
-							} }
-							variant="secondary"
-							style={ { display: 'block', width: '100%', marginBottom: '8px', textAlign: 'left' } }
-						>
-							{ post.title?.rendered || post.title || `Post #${ post.id }` }
-						</Button>
-					) ) }
-				</div>
-			) }
-		</div>
+		<SelectControl
+			label="Select Post"
+			options={ options }
+			onChange={ ( postId ) => {
+				if ( postId ) {
+					const selected = posts.find( ( p ) => p.id === postId );
+					if ( selected ) {
+						onSelectPost( selected );
+					}
+				}
+			} }
+		/>
 	);
 }
