@@ -107,17 +107,15 @@ class Block_Renderer {
 
 		// Temporarily set the global post to the embedded post for nested blocks.
 		// phpcs:ignore WordPress.Variables.GlobalVariables.OverrideProhibited
-		global $post;
-		$original_post = $post;
-		$post          = $embedded_post;
+		global $post, $wp_query;
+		$original_post  = $post;
+		$original_query = isset( $wp_query ) ? $wp_query : null;
+		$post           = $embedded_post;
 		setup_postdata( $post );
 
-		// Build the output.
-		$output = sprintf(
-			'<div class="wp-block-alexbracken-embed-post-preview" role="article" aria-label="%s">%s</div>',
-			esc_attr( sprintf( __( 'Preview of: %s', 'embed-post-preview' ), $embedded_post->post_title ) ),
-			wp_kses_post( $content )
-		);
+		// Re-render the content with the embedded post context.
+		// This ensures all nested blocks use the embedded post's data.
+		$output_content = do_blocks( $content );
 
 		// Restore the original post.
 		// phpcs:ignore WordPress.Variables.GlobalVariables.OverrideProhibited
@@ -127,6 +125,13 @@ class Block_Renderer {
 		} else {
 			wp_reset_postdata();
 		}
+
+		// Build the output.
+		$output = sprintf(
+			'<div class="wp-block-alexbracken-embed-post-preview" role="article" aria-label="%s">%s</div>',
+			esc_attr( sprintf( __( 'Preview of: %s', 'embed-post-preview' ), $embedded_post->post_title ) ),
+			wp_kses_post( $output_content )
+		);
 
 		// Unset the temporary embedded post ID.
 		self::set_embedded_post_id( null );
