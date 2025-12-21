@@ -21,6 +21,7 @@ import apiFetch from '@wordpress/api-fetch';
  * Internal dependencies
  */
 import PostSelector from './post-selector';
+import './editor.css';
 
 /**
  * The edit component for the Embedded Post Preview block

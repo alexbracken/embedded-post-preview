@@ -100,11 +100,11 @@ class Plugin {
 	 */
 	public function enqueue_frontend_scripts(): void {
 		// Enqueue frontend stylesheet if it exists.
-		$style_path = EMBED_POST_PREVIEW_PLUGIN_DIR . 'build/style-index.css';
+		$style_path = EMBED_POST_PREVIEW_PLUGIN_DIR . 'build/index.css';
 		if ( file_exists( $style_path ) ) {
 			wp_enqueue_style(
 				'embed-post-preview-frontend',
-				EMBED_POST_PREVIEW_PLUGIN_URL . 'build/style-index.css',
+				EMBED_POST_PREVIEW_PLUGIN_URL . 'build/index.css',
 				[],
 				EMBED_POST_PREVIEW_VERSION
 			);
