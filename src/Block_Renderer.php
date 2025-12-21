@@ -99,12 +99,6 @@ class Block_Renderer {
 			return '';
 		}
 
-		// Apply the context filter to nested blocks.
-		add_filter( 'render_block_data', [ self::class, 'filter_block_context' ], 10, 2 );
-
-		// Set the temporary embedded post ID for context.
-		self::set_embedded_post_id( $post_id );
-
 		// Temporarily set the global post to the embedded post for nested blocks.
 		// phpcs:ignore WordPress.Variables.GlobalVariables.OverrideProhibited
 		global $post, $wp_query;
@@ -113,9 +107,20 @@ class Block_Renderer {
 		$post           = $embedded_post;
 		setup_postdata( $post );
 
-		// Re-render the content with the embedded post context.
-		// This ensures all nested blocks use the embedded post's data.
-		$output_content = do_blocks( $content );
+		// Parse the content with our context filter active.
+		add_filter( 'render_block_data', [ self::class, 'filter_block_context' ], 10, 2 );
+		self::set_embedded_post_id( $post_id );
+
+		// Parse and render blocks with the embedded post context.
+		$parsed_blocks = parse_blocks( $content );
+		$output_content = '';
+		foreach ( $parsed_blocks as $block ) {
+			$output_content .= render_block( $block );
+		}
+
+		// Clean up filters and state.
+		self::set_embedded_post_id( null );
+		remove_filter( 'render_block_data', [ self::class, 'filter_block_context' ], 10 );
 
 		// Restore the original post.
 		// phpcs:ignore WordPress.Variables.GlobalVariables.OverrideProhibited
@@ -132,12 +137,6 @@ class Block_Renderer {
 			esc_attr( sprintf( __( 'Preview of: %s', 'embed-post-preview' ), $embedded_post->post_title ) ),
 			wp_kses_post( $output_content )
 		);
-
-		// Unset the temporary embedded post ID.
-		self::set_embedded_post_id( null );
-
-		// Remove the context filter.
-		remove_filter( 'render_block_data', [ self::class, 'filter_block_context' ], 10 );
 
 		return $output;
 	}
